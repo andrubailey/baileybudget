@@ -95,7 +95,9 @@ export function ActivityList({
             0,
           );
           return (
-            <section key={day.date}>
+            // Lets the browser skip days that are off screen; the list runs to
+            // 250 rows.
+            <section key={day.date} className="[contain-intrinsic-size:auto_240px] [content-visibility:auto]">
               <SectionHeader
                 title={
                   <span className="flex items-baseline gap-(--space-2)">

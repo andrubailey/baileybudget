@@ -158,8 +158,17 @@
     grid-auto-columns: calc(var(--bottom-nav-height) + var(--space-1));
   }
   .ui-bottom-nav[data-surface="desktop"] .ui-bottom-nav-tab:hover {
-    color: var(--text-primary);
+    color: var(--hero-text);
   }
+}
+/* Both pills are glass: see-through dark teal, blurred over the page. */
+.ui-bottom-nav-tabs,
+.ui-bottom-nav-actions {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
 }
 .ui-bottom-nav-tabs {
   display: grid;
@@ -168,23 +177,20 @@
   grid-auto-columns: 1fr;
   height: var(--bottom-nav-height);
   padding: var(--space-1);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
-  background: var(--bg-card);
-  box-shadow: 0 8px 24px -12px rgb(16 24 40 / 0.25);
 }
 .ui-bottom-nav-tab {
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-pill);
-  color: var(--text-tertiary);
+  color: var(--hero-text-muted);
   transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }
-.ui-bottom-nav-tab[aria-current="page"] {
-  background: var(--bg-card-subtle);
-  color: var(--text-primary);
+.ui-bottom-nav-tab[data-active] {
+  background: var(--glass-highlight);
+  color: var(--accent-bright);
 }
 .ui-bottom-nav-badge {
   position: absolute;
@@ -192,10 +198,10 @@
   left: 50%;
   min-width: var(--space-4);
   padding-inline: var(--space-1);
-  border: 2px solid var(--bg-card);
+  border: 2px solid var(--hero-bg);
   border-radius: var(--radius-pill);
-  background: var(--text-primary);
-  color: var(--bg-card);
+  background: var(--accent-bright);
+  color: var(--hero-bg);
   font-size: var(--text-label);
   font-weight: 700;
   line-height: 1.2;
@@ -210,9 +216,7 @@
   height: var(--bottom-nav-height);
   padding: var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--text-primary);
-  color: var(--bg-card);
-  box-shadow: 0 8px 24px -12px rgb(16 24 40 / 0.35);
+  color: var(--accent-bright);
 }
 .ui-bottom-nav-action {
   display: flex;

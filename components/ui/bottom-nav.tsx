@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { DESKTOP_ROUTES, MOBILE_ROUTES, isActiveTab, type MobileRouteKey } from "./routes";
 import { useKeyboardInset } from "./use-keyboard-inset";
 import { primeKeyboard } from "./prime-keyboard";
@@ -24,10 +24,10 @@ const ICONS: Record<MobileRouteKey, React.ReactNode> = {
   activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
 };
 
-// Fixed mobile nav: the four destinations as icons in one pill (active
-// one sits in a gray pill), an optional bell at the end of that pill that
-// opens notifications, and a separate dark pill on the right for the
-// primary "+" action. That dark pill has a second slot, `secondaryAction`,
+// Fixed mobile nav: the four destinations as icons in one glass pill (the
+// active one lit in a lighter pill), an optional bell at the end of that
+// pill that opens notifications, and a separate glass pill on the right for
+// the primary "+" action. That pill has a second slot, `secondaryAction`,
 // reserved for a future voice-entry button — it renders nothing until one
 // is passed. Hidden while the on-screen keyboard is open. Each surface shows
 // only at its own width, so the phone and desktop can use different pages.
@@ -58,7 +58,9 @@ export function BottomNav({
   secondaryAction?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
+  // The tab just tapped, so the highlight moves with the finger instead of
+  // waiting for the navigation to commit.
+  const [tapped, setTapped] = useState<{ href: string; from: string } | null>(null);
   const keyboardOpen = useKeyboardInset() > 0;
   const activeIndex = routes.findIndex((route) => isActiveTab(route.href, pathname));
 
@@ -80,6 +82,7 @@ export function BottomNav({
       <div className="ui-bottom-nav-tabs">
         {routes.map((route, i) => {
           const active = i === activeIndex;
+          const highlighted = tapped?.from === pathname ? tapped.href === route.href : active;
           return (
             <Link
               key={route.key}
@@ -87,8 +90,11 @@ export function BottomNav({
               aria-label={route.label}
               title={route.label}
               aria-current={active ? "page" : undefined}
-              // Start fetching on touch-down rather than on release.
-              onPointerDown={() => router.prefetch(route.href)}
+              data-active={highlighted ? "true" : undefined}
+              // Loads the whole tab ahead of time, so the first tap on it is
+              // as instant as the rest. Cached for staleTimes in next.config.
+              prefetch={true}
+              onClick={() => setTapped({ href: route.href, from: pathname })}
               transitionTypes={
                 activeIndex === -1 || active ? undefined : [i > activeIndex ? "nav-forward" : "nav-back"]
               }

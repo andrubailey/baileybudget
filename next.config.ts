@@ -2,11 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
-    // Keep a visited page's render in the client router cache for 30s, so
-    // going back to it (or re-clicking its nav link) is instant with no
-    // server round trip at all. A server action's revalidatePath still
-    // purges this, so a write is never masked by it.
-    staleTimes: { dynamic: 30, static: 180 },
+    // Keep a page's render in the client router cache for 5 minutes, so
+    // moving between tabs doesn't wait on the server or flash a skeleton
+    // whenever more than a few seconds have passed. A write still purges this
+    // (revalidatePath in every server action), and FreshnessWatcher covers
+    // the other person's changes.
+    staleTimes: { dynamic: 300, static: 300 },
   },
 };
 

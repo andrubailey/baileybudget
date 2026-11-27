@@ -40,6 +40,14 @@
   --text-caption: 0.8125rem;
   --tracking-label: 0.08em;
 
+  /* Glass — the bottom nav's surface: the dark teal hero color, see-through
+     and blurred over the page behind it. Dark in both themes. */
+  --glass-bg: color-mix(in srgb, var(--hero-bg) 55%, transparent);
+  --glass-border: rgb(255 255 255 / 0.15);
+  --glass-highlight: rgb(255 255 255 / 0.12);
+  --glass-filter: blur(40px) saturate(1.8);
+  --glass-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.45);
+
   /* Motion — nothing ordinary runs longer than --duration-slow, and
      neither curve overshoots (no bounce). */
   --duration-fast: 120ms;
@@ -56,6 +64,23 @@
   );
   /* Set by <Sheet> from useKeyboardInset(); 0 when no keyboard is open. */
   --keyboard-inset: 0px;
+}
+
+/* Phone and tablet: one step smaller across the type scale. Tailwind's own
+   text-xs through text-lg read these variables, so page code follows
+   without changes; desktop keeps the sizes above. --text-label (11px) is
+   already the smallest size and stays put. */
+@media (max-width: 1023px) {
+  :root {
+    --text-display: 2.5rem;
+    --text-title: 1.625rem;
+    --text-body: 0.9375rem;
+    --text-caption: 0.75rem;
+    --text-xs: 0.6875rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

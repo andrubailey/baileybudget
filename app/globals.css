@@ -303,12 +303,17 @@ html {
   background-color: var(--bg);
   overscroll-behavior-y: none;
   overscroll-behavior-x: none;
+  /* No double-tap-zoom wait before a tap registers, and no gray flash over
+     whatever was tapped; press feedback is the scale in @layer base below. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-main), ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--text-body);
   overscroll-behavior-y: none;
   overscroll-behavior-x: none;
 }

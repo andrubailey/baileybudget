@@ -6,7 +6,7 @@ import { GlobalShortcuts } from "./global-shortcuts";
 import { ShortcutsModal } from "./shortcuts-modal";
 import { PullToRefresh } from "./pull-to-refresh";
 import { PageTransition } from "./page-transition";
-import { FinancesChat } from "./finances-chat";
+import { FinancesChat } from "./lazy-finances-chat";
 import { NotificationsProvider, type NotificationIssue } from "./notifications";
 import { FreshnessWatcher } from "./freshness-watcher";
 import { BudgetAutoLock } from "./budget-auto-lock";
@@ -42,7 +42,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const addPeriod = pickPeriod(periods);
   // Phones skip the page View Transition (see PageTransition). Same
   // phone-class user-agent check the auth proxy uses; tablets count as desktop.
-  const isPhone = /Mobi|Android|iPhone|iPod/i.test((await headers()).get("user-agent") ?? "");
+  const userAgent = (await headers()).get("user-agent") ?? "";
+  const isPhone = /Mobi|Android|iPhone|iPod/i.test(userAgent);
+  // Narrower than isPhone: Android tablets can be wide enough to need the
+  // desktop nav. Everything else skips its code, which phones can't show.
+  const hasDesktopNav = !/iPhone|iPod|Android.*Mobi/i.test(userAgent);
   const activeTransactions = transactions.filter((t) => t.deleted_at == null);
   const pendingApprovalCount = activeTransactions.filter((t) => t.pending_approval === true).length;
   // A split parent stores category_id: null too, but its real breakdown
@@ -98,11 +102,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       )}
       <NotificationsProvider issues={notificationIssues} recap={recap}>
         <div className="flex min-h-full flex-1 flex-col lg:flex-row">
-          <Sidebar
-            userEmail={user?.email ?? null}
-            displayName={profile?.display_name ?? null}
-            avatarUrl={profile?.avatar_url ?? null}
-          />
+          {hasDesktopNav && (
+            <Sidebar
+              userEmail={user?.email ?? null}
+              displayName={profile?.display_name ?? null}
+              avatarUrl={profile?.avatar_url ?? null}
+            />
+          )}
           <div className="flex min-w-0 flex-1 flex-col">
             <Screen>
               <PullToRefresh>

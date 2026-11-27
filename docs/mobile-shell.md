@@ -101,11 +101,12 @@ when `href` or `onPress` is set.
 - It stays mounted through its exit animation.
 
 **`<BottomNav surface? routes? onAdd addDisabled? addLabel? addKeyboard? notifications? extras? secondaryAction?>`**
-- Four icon-only tabs; the active one sits in a gray pill.
+- Four icon-only tabs in a glass pill (see-through dark teal, blurred over
+  the page); the active one sits in a lighter pill, its icon in accent green.
 - `notifications: { count, onPress }` adds a bell after the tabs, with a
   badge when `count` is above zero. The app's bell opens the notifications
   sidebar (`app/(app)/notifications.tsx`).
-- A dark pill on the right holds "+" (`onAdd`).
+- A glass pill on the right holds "+" (`onAdd`).
 - `addKeyboard` (`"decimal" | "numeric" | "text"`) raises that keyboard
   during the "+" tap itself (see `primeKeyboard`). The app passes
   `"decimal"` because the add sheet opens on its amount field.
@@ -166,8 +167,10 @@ helpers the components use.
 7. **Additions.** `Sheet` gained a `footer` slot, which is how the submit
    action stays visible above the keyboard. `BottomNav` also hides itself
    while the keyboard is open.
-8. **Dark mode "+" pill.** It uses `--text-primary`, so it becomes light in
-   dark mode (still the highest-contrast element).
+8. **Glass nav in both themes.** Both pills use the `--glass-*` tokens, built
+   on the hero teal, so they stay dark in light and dark mode alike.
+   Phones and tablets also use a type scale one step smaller (see the
+   `max-width: 1023px` block in `app/tokens.css`).
 9. **Keyboard testing was simulated only.** I overrode `visualViewport` at
    216px (numeric keypad) and 291px (full keyboard). In both, the sheet's
    bottom landed exactly on the keyboard's top, the focused field and

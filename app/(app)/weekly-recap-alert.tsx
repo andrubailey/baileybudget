@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RecapStory, type RecapData } from "@/app/(app)/weekly-recap-card";
+import dynamic from "next/dynamic";
+import type { RecapData } from "@/app/(app)/weekly-recap-card";
+
+// Only loaded when someone opens a recap; with no signal it just doesn't open.
+const RecapStory = dynamic(
+  () => import("@/app/(app)/weekly-recap-card").then((m) => m.RecapStory).catch(() => () => null),
+  { ssr: false },
+);
 
 const DISMISS_KEY = "weekly-recap-dismissed";
 // Fired when a recap is reviewed, cleared or restored, so every component
