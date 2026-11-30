@@ -262,7 +262,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   border-radius: var(--radius-pill);
   color: var(--glass-icon);
   transition: color var(--duration-fast) var(--ease-out), transform var(--duration-base) var(--ease-spring);
@@ -271,10 +271,13 @@
   color: var(--glass-icon-active);
 }
 .ui-bottom-nav-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
+}
+.ui-bottom-nav-tab[data-active] .ui-bottom-nav-label {
+  font-weight: 700;
 }
 .ui-bottom-nav[data-surface="desktop"] .ui-bottom-nav-label {
   display: none;

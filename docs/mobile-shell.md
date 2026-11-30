@@ -108,7 +108,7 @@ when `href` or `onPress` is set.
 - Tabs in a liquid-glass pill (after iOS 26): icon and label on phones
   (three tabs), icon only on desktop (four). A lighter glass lens sits
   under the current tab and slides to the one you tap on `--ease-spring`,
-  stretching a little mid-move; the current tab's icon is accent green.
+  stretching a little mid-move; the current tab's icon fills in.
 - `notifications: { count, onPress }` adds a bell after the tabs, with a
   badge when `count` is above zero. Only the desktop instance passes it;
   on phones Home's "Today" list shows the same problems.
@@ -181,7 +181,9 @@ helpers the components use.
    action stays visible above the keyboard. `BottomNav` also hides itself
    while the keyboard is open.
 8. **Liquid glass nav.** Both pills use the `--glass-*` tokens: light frosted
-   glass in light mode, dark glass in dark mode, with a bright rim and sheen.
+   white glass with black icons and labels in light mode (Slack's tab bar was
+   the reference), dark glass in dark mode; the current tab's icon fills in
+   over a soft gray lens.
    Phones and tablets also use a type scale one step smaller (see the
    `max-width: 1023px` block in `app/tokens.css`).
 9. **Keyboard testing was simulated only.** I overrode `visualViewport` at

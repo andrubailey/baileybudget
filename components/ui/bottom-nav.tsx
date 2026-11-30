@@ -7,21 +7,30 @@ import { DESKTOP_ROUTES, MOBILE_ROUTES, isActiveTab, type MobileRouteKey } from 
 import { useKeyboardInset } from "./use-keyboard-inset";
 import { primeKeyboard } from "./prime-keyboard";
 
-const ICONS: Record<MobileRouteKey, React.ReactNode> = {
-  home: <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8.5Z" />,
-  money: (
+// Outline icons, filled in for the current tab (as iOS tab bars do). A cut-out
+// inside a filled shape is drawn in the glass's own color.
+const CUT = { stroke: "var(--glass-cutout)" };
+const ICONS: Record<MobileRouteKey, (filled: boolean) => React.ReactNode> = {
+  home: (filled) => (
+    <path
+      d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8.5Z"
+      fill={filled ? "currentColor" : "none"}
+    />
+  ),
+  money: (filled) => (
     <>
+      {filled && <path d="M12 3v9h9a9 9 0 0 0-9-9Z" fill="currentColor" />}
       <path d="M12 3v9h9" />
       <path d="M20.5 15.5A9 9 0 1 1 8.5 3.7" />
     </>
   ),
-  accounts: (
+  accounts: (filled) => (
     <>
-      <rect x="3" y="6" width="18" height="13" rx="2" />
-      <path d="M3 10h18M7 15h3" />
+      <rect x="3" y="6" width="18" height="13" rx="2" fill={filled ? "currentColor" : "none"} />
+      <path d="M3 10h18M7 15h3" style={filled ? CUT : undefined} />
     </>
   ),
-  activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
+  activity: (filled) => <path d="M3 12h4l3-7 4 14 3-7h4" strokeWidth={filled ? 2.6 : undefined} />,
 };
 
 // Fixed mobile nav, in iOS 26's liquid glass: the destinations in one glass
@@ -141,7 +150,7 @@ export function BottomNav({
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                {ICONS[route.key]}
+                {ICONS[route.key](highlighted)}
               </svg>
               <span className="ui-bottom-nav-label" aria-hidden="true">
                 {route.label}
