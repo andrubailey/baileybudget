@@ -26,9 +26,13 @@ so nothing is stubbed.
 | Tab | Path |
 |---|---|
 | Home | `/` |
-| Money | `/budget` |
 | Accounts | `/balances` |
 | Activity | `/recent` |
+
+Home holds the budget (the hero and the categories closest to their limits),
+"Today", the month's set-asides, the goals and the week's bills. The old Money
+tab's page, `/budget`, still exists for links into it. Activity takes
+`?account=<id>` to show one account's money in and out.
 
 `isActiveTab(href, pathname)` returns whether a tab is current.
 
@@ -101,11 +105,11 @@ when `href` or `onPress` is set.
 - It stays mounted through its exit animation.
 
 **`<BottomNav surface? routes? onAdd addDisabled? addLabel? addKeyboard? notifications? extras? secondaryAction?>`**
-- Four icon-only tabs in a glass pill (see-through dark teal, blurred over
+- Icon-only tabs in a glass pill (three on phones, four on desktop) (see-through dark teal, blurred over
   the page); the active one sits in a lighter pill, its icon in accent green.
 - `notifications: { count, onPress }` adds a bell after the tabs, with a
-  badge when `count` is above zero. The app's bell opens the notifications
-  sidebar (`app/(app)/notifications.tsx`).
+  badge when `count` is above zero. Only the desktop instance passes it;
+  on phones Home's "Today" list shows the same problems.
 - A glass pill on the right holds "+" (`onAdd`).
 - `addKeyboard` (`"decimal" | "numeric" | "text"`) raises that keyboard
   during the "+" tap itself (see `primeKeyboard`). The app passes

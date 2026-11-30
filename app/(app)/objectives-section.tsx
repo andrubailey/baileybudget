@@ -1,5 +1,6 @@
 "use client";
 
+import { CurrencyInput } from "@/app/(app)/currency-input";
 import { DatePicker } from "@/app/(app)/date-picker";
 
 import { Dropdown } from "@/app/(app)/dropdown";
@@ -68,6 +69,13 @@ export function AddObjectiveForm({
           maxLength={500}
           className={fieldClass}
         />
+      </div>
+      <div className="space-y-1.5 sm:col-span-2">
+        <label className="text-sm font-medium text-text">Amount (optional)</label>
+        <CurrencyInput name="target_amount" placeholder="0.00" />
+        <p className="text-xs text-text-faint">
+          What this goal still needs once it&apos;s its turn. Used for its finish date.
+        </p>
       </div>
       <div className="space-y-1.5 sm:col-span-2">
         <label className="text-sm font-medium text-text">
@@ -161,6 +169,13 @@ export function EditObjectiveForm({
           defaultValue={objective.notes ?? ""}
           className={fieldClass}
         />
+      </div>
+      <div className="space-y-1.5 sm:col-span-2">
+        <label className="text-sm font-medium text-text">Amount (optional)</label>
+        <CurrencyInput name="target_amount" defaultValue={objective.target_amount ?? undefined} placeholder="0.00" />
+        <p className="text-xs text-text-faint">
+          What this goal still needs once it&apos;s its turn. Used for its finish date.
+        </p>
       </div>
       <div className="space-y-1.5 sm:col-span-2">
         <label className="text-sm font-medium text-text">

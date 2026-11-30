@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Sheet, StatusPill } from "@/components/ui";
 import { useToast } from "@/app/(app)/toast";
 import { formatDate, formatMoney, formatRelativeTime } from "@/lib/format";
@@ -173,6 +174,12 @@ export function ReconcileModal({
             ? `Last confirmed ${formatRelativeTime(lastConfirmed)}`
             : "Never confirmed against the bank"}
         </p>
+        <Link
+          href={`/recent?account=${account.id}`}
+          className="ui-caption mt-(--space-2) inline-block font-medium text-(--text-primary) underline underline-offset-2"
+        >
+          See this account&apos;s activity
+        </Link>
       </div>
 
       <label className="block pt-(--space-5)">

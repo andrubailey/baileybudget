@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { PageHeader, SectionHeader, Sheet } from "@/components/ui";
 import { firstNameFromEmail, formatMoney } from "@/lib/format";
 import type { Account, Category, Transaction } from "@/lib/types";
@@ -20,13 +21,17 @@ export function ActivityList({
   accounts,
   categories,
   members,
+  initialFilter,
 }: {
   transactions: Transaction[];
   accounts: Account[];
   categories: Category[];
   members: HouseholdMember[];
+  initialFilter?: ActivityFilter;
 }) {
-  const [filter, setFilter] = useState<ActivityFilter>({ kind: "all" });
+  const router = useRouter();
+  const pathname = usePathname();
+  const [filter, setFilter] = useState<ActivityFilter>(initialFilter ?? { kind: "all" });
   const [picking, setPicking] = useState(false);
 
   // Anything just added from the add sheet shows immediately, marked pending,
@@ -46,6 +51,7 @@ export function ActivityList({
   );
 
   const personName = (id: string) => nameById.get(id) ?? "Someone";
+  const accountName = (id: string) => accounts.find((a) => a.id === id)?.name ?? "Account";
   const filtered = useMemo(() => applyFilter(rows, filter), [rows, filter]);
   const days = useMemo(() => groupByDay(filtered), [filtered]);
 
@@ -54,7 +60,19 @@ export function ActivityList({
     { kind: "uncategorized" },
     { kind: "month" },
     ...members.map((m) => ({ kind: "person" as const, id: m.id })),
+    ...accounts
+      .filter((a) => a.is_active)
+      .map((a) => ({ kind: "account" as const, id: a.id })),
   ];
+
+  // An account filter lives in the URL and is applied on the server, so
+  // picking one (or leaving one) reloads the list.
+  function choose(option: ActivityFilter) {
+    setFilter(option);
+    setPicking(false);
+    if (option.kind === "account") router.replace(`${pathname}?account=${option.id}`, { scroll: false });
+    else if (filter.kind === "account") router.replace(pathname, { scroll: false });
+  }
 
   return (
     <>
@@ -70,7 +88,7 @@ export function ActivityList({
             onClick={() => setPicking(true)}
             className="ui-pressable flex items-center gap-(--space-2) rounded-(--radius-pill) bg-(--bg-card-subtle) px-(--space-4) py-(--space-2) text-(length:--text-caption) font-medium text-(--text-primary)"
           >
-            {filterLabel(filter, personName)}
+            {filterLabel(filter, personName, accountName)}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
             </svg>
@@ -128,19 +146,15 @@ export function ActivityList({
       <Sheet open={picking} onClose={() => setPicking(false)} title="Show">
         <ul>
           {options.map((option) => {
-            const label = filterLabel(option, personName);
+            const label = filterLabel(option, personName, accountName);
             const active =
               option.kind === filter.kind &&
-              (option.kind !== "person" ||
-                (filter.kind === "person" && filter.id === option.id));
+              (!("id" in option) || ("id" in filter && filter.id === option.id));
             return (
-              <li key={`${option.kind}-${option.kind === "person" ? option.id : ""}`}>
+              <li key={`${option.kind}-${"id" in option ? option.id : ""}`}>
                 <button
                   type="button"
-                  onClick={() => {
-                    setFilter(option);
-                    setPicking(false);
-                  }}
+                  onClick={() => choose(option)}
                   aria-current={active}
                   className="ui-pressable flex w-full items-center justify-between gap-(--space-3) border-b border-(--bg-card-subtle) py-(--space-4) text-left last:border-0"
                 >

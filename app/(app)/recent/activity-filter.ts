@@ -1,16 +1,20 @@
 import type { Transaction } from "@/lib/types";
 
-// One control, not a bar. Everything heavier — date ranges, account filters,
-// amount thresholds, bulk edits — stays on the desktop /transactions page.
+// One control, not a bar. Everything heavier — date ranges, amount
+// thresholds, bulk edits — stays on the desktop /transactions page. An
+// account filter is applied on the server (?account=), so it reaches past
+// the list's row cap; it's listed here so the control can show it.
 export type ActivityFilter =
   | { kind: "all" }
   | { kind: "uncategorized" }
   | { kind: "month" }
-  | { kind: "person"; id: string };
+  | { kind: "person"; id: string }
+  | { kind: "account"; id: string };
 
 export function filterLabel(
   filter: ActivityFilter,
   personName: (id: string) => string,
+  accountName: (id: string) => string = () => "Account",
 ): string {
   switch (filter.kind) {
     case "all":
@@ -21,6 +25,8 @@ export function filterLabel(
       return "This month";
     case "person":
       return personName(filter.id);
+    case "account":
+      return accountName(filter.id);
   }
 }
 
@@ -43,6 +49,8 @@ export function applyFilter(
     }
     case "person":
       return transactions.filter((t) => t.created_by === filter.id);
+    case "account":
+      return transactions.filter((t) => t.account_id === filter.id || t.to_account_id === filter.id);
   }
 }
 

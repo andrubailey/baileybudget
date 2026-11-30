@@ -14,15 +14,26 @@ const MAX_ROWS = 250;
 // fix it in place. Not scoped to a single period the way it used to be — an
 // entry logged on the 1st for the 30th of last month is exactly the kind of
 // thing this list exists to catch, and a month-bounded view hid it.
-export default async function ActivityPage() {
-  const [transactions, accounts, categories, members] = await Promise.all([
+export default async function ActivityPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ account?: string }>;
+}) {
+  const { account: accountParam } = await searchParams;
+  const [allTransactions, accounts, categories, members] = await Promise.all([
     getAllTransactions(),
     getAccounts(),
     getCategories(),
     getHouseholdMembers(),
   ]);
+  // One account's money in and out, filtered before the row cap so it
+  // reaches as far back as the cap allows for that account alone.
+  const account = accounts.find((a) => a.id === accountParam) ?? null;
+  const transactions = account
+    ? allTransactions.filter((t) => t.account_id === account.id || t.to_account_id === account.id)
+    : allTransactions;
 
-  if (transactions.length === 0) {
+  if (transactions.length === 0 && !account) {
     return (
       <>
         <PageHeader title="Activity" />
@@ -37,6 +48,7 @@ export default async function ActivityPage() {
       accounts={accounts}
       categories={categories}
       members={members}
+      initialFilter={account ? { kind: "account", id: account.id } : undefined}
     />
   );
 }

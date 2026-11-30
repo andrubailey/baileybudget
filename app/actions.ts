@@ -897,13 +897,52 @@ export async function createObjective(formData: FormData) {
   const notes = String(formData.get("notes") ?? "").trim() || null;
   const linked_account_id = String(formData.get("linked_account_id") ?? "") || null;
   const image_url = String(formData.get("image_url") ?? "").trim() || null;
+  // Left out entirely when the form has no amount field, so an older form
+  // can't wipe an amount it never showed.
+  const amountField = formData.has("target_amount")
+    ? { target_amount: parseAmount(formData.get("target_amount")) }
+    : {};
 
   if (!name) return;
 
-  await supabase
-    .from("objectives")
-    .insert({ name, status, start_date, end_date, notes, linked_account_id, image_url });
+  const row = { name, status, start_date, end_date, notes, linked_account_id, image_url };
+  const { error } = await supabase.from("objectives").insert({ ...row, ...amountField });
+  // Before migration 037 there's no target_amount column; save the rest.
+  if (error && /target_amount/.test(error.message)) await supabase.from("objectives").insert(row);
   revalidateHousehold(["objectives"]);
+}
+
+// The household's set-aside plan: tithe and tax percentages and how much a
+// month goes toward the goals. One shared row (see migration 037).
+export async function updateHouseholdSettings(
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string }> {
+  const pct = (key: string) => {
+    const n = parseAmount(formData.get(key));
+    return n === null ? null : Math.min(100, Math.max(0, n));
+  };
+  const tithe_pct = pct("tithe_pct");
+  const tax_pct = pct("tax_pct");
+  const monthly_goal_savings = parseAmount(formData.get("monthly_goal_savings"));
+  if (tithe_pct === null || tax_pct === null) return { ok: false, error: "Enter both percentages" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("household_settings").upsert({
+    id: true,
+    tithe_pct,
+    tax_pct,
+    monthly_goal_savings: monthly_goal_savings && monthly_goal_savings > 0 ? monthly_goal_savings : null,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) {
+    return {
+      ok: false,
+      error: /household_settings/.test(error.message)
+        ? "the database needs update 037 (supabase/037_goal_amounts_and_set_asides.sql)"
+        : error.message,
+    };
+  }
+  revalidateHousehold(["household_settings"]);
+  return { ok: true };
 }
 
 export async function updateObjectiveStatus(id: string, status: string) {
@@ -921,13 +960,18 @@ export async function updateObjective(id: string, formData: FormData) {
   const notes = String(formData.get("notes") ?? "").trim() || null;
   const linked_account_id = String(formData.get("linked_account_id") ?? "") || null;
   const image_url = String(formData.get("image_url") ?? "").trim() || null;
+  // Left out entirely when the form has no amount field, so an older form
+  // can't wipe an amount it never showed.
+  const amountField = formData.has("target_amount")
+    ? { target_amount: parseAmount(formData.get("target_amount")) }
+    : {};
 
   if (!name) return;
 
-  await supabase
-    .from("objectives")
-    .update({ name, status, start_date, end_date, notes, linked_account_id, image_url })
-    .eq("id", id);
+  const row = { name, status, start_date, end_date, notes, linked_account_id, image_url };
+  const { error } = await supabase.from("objectives").update({ ...row, ...amountField }).eq("id", id);
+  // Before migration 037 there's no target_amount column; save the rest.
+  if (error && /target_amount/.test(error.message)) await supabase.from("objectives").update(row).eq("id", id);
   revalidateHousehold(["objectives"]);
 }
 

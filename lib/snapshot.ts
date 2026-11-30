@@ -48,6 +48,7 @@ export const SNAPSHOT_TABLES = [
   "loans",
   "calendar_events",
   "account_reconciliations",
+  "household_settings",
 ] as const;
 export type SnapshotTable = (typeof SNAPSHOT_TABLES)[number];
 

@@ -181,6 +181,13 @@ export type Transaction = {
   updated_at: string;
 };
 
+export type HouseholdSettings = {
+  tithe_pct: number;
+  tax_pct: number;
+  // Toward the goals each month; null until someone sets it.
+  monthly_goal_savings: number | null;
+};
+
 export type Objective = {
   id: string;
   name: string;
@@ -193,6 +200,9 @@ export type Objective = {
   linked_account_id: string | null;
   // Background image for the featured-goal banner on the dashboard.
   image_url: string | null;
+  // What this goal still needs once it's its turn. Null for open-ended goals
+  // and before migration 037 has run.
+  target_amount?: number | null;
   created_at: string;
   deleted_at: string | null;
 };

@@ -4,12 +4,21 @@ import { HeroCard, PageHeader, Row, SectionHeader, StatusPill } from "@/componen
 import { getTable } from "@/lib/snapshot";
 import { getHouseholdNames } from "@/lib/profile";
 import { getAccountsWithBalances, getObjectives } from "@/lib/queries";
-import type { Objective } from "@/lib/types";
+import { getHouseholdSettings, getMonthSetAsides, planGoals, type GoalStep } from "@/lib/set-asides";
+import type { HouseholdSettings } from "@/lib/types";
+import { BudgetCategoryRow } from "@/app/(app)/budget/budget-category-row";
+import { categoryCaption } from "@/app/(app)/budget/captions";
+import { isStale, STALE_AFTER_DAYS } from "@/app/(app)/balances/institution-groups";
+import { EmptyState } from "@/app/(app)/empty-state";
+import { GoalPlanButton } from "./goal-plan-sheet";
+import { SetAsidesCard } from "./set-asides-card";
 import { formatMoney } from "@/lib/format";
 import { getMonthPlan, plural, wholeDollars, type MonthBill, type MonthPlan } from "@/app/(app)/budget/month-plan";
 import { LocalDateTitle } from "./local-date-title";
+import { Chevron } from "./chevron";
 
-const MAX_ATTENTION_ITEMS = 3;
+const MAX_ATTENTION_ITEMS = 4;
+const TOP_CATEGORIES = 5;
 const CARD = "rounded-(--radius-card) bg-(--bg-card) px-(--space-4) divide-y divide-(--border-subtle)";
 
 // Today's date where the viewer is. Vercel sends the visitor's timezone,
@@ -27,15 +36,15 @@ async function viewerTodayIso(): Promise<string> {
   return new Date().toISOString().slice(0, 10);
 }
 
-// Mobile Home answers two questions: how much do we have to spend, and are
-// we working through our goals in order? The hero card answers the first;
-// "Goals" lists the household's priorities in order. "Due this week" and
-// "Today" are the only other things here, and "Today" disappears entirely
-// when nothing needs us. Everything else the desktop dashboard shows (net
-// worth, income, expenses, recent transactions) is desktop-only or on its
-// own tab.
+// Mobile Home is the whole budget at a glance, in the order we check it:
+// how much is left this month and which categories are closest to their
+// limits; anything that needs one of us today (including balances nobody has
+// checked in a week); what this month's income still needs set aside for
+// tithe, taxes and the goals; the goals in priority order with when each
+// should be done; and the bills due this week. Everything else is on the
+// Accounts and Activity tabs or on desktop.
 export async function MobileHome({ fallbackName }: { fallbackName: string }) {
-  const [plan, names, transactions, splits, accounts, todayIso, objectives] = await Promise.all([
+  const [plan, names, transactions, splits, accounts, todayIso, objectives, settings] = await Promise.all([
     getMonthPlan(),
     getHouseholdNames(),
     getTable("transactions"),
@@ -43,7 +52,10 @@ export async function MobileHome({ fallbackName }: { fallbackName: string }) {
     getAccountsWithBalances(),
     viewerTodayIso(),
     getObjectives(),
+    getHouseholdSettings(),
   ]);
+  const setAsides = await getMonthSetAsides(settings, accounts);
+  const goals = planGoals(objectives, accounts, settings.monthly_goal_savings);
   const household = joinNames(names.length > 0 ? names : [fallbackName]);
 
   const attention = plan
@@ -57,7 +69,6 @@ export async function MobileHome({ fallbackName }: { fallbackName: string }) {
       {plan ? (
         <>
           <LeftToSpendHero plan={plan} />
-          <DueThisWeek bills={plan.bills} />
         </>
       ) : (
         <p className="ui-body text-(--text-secondary)">
@@ -91,7 +102,19 @@ export async function MobileHome({ fallbackName }: { fallbackName: string }) {
         </section>
       )}
 
-      <Goals objectives={objectives} accounts={accounts} />
+      {plan && <Categories plan={plan} />}
+      <SetAsidesCard data={setAsides} settings={settings} />
+      <Goals goals={goals} achievedCount={objectives.filter((o) => o.status === "Achieved").length} settings={settings} />
+      {plan && <DueThisWeek bills={plan.bills} />}
+
+      <div className={`${CARD} mt-(--space-6)`}>
+        <Row
+          href="/spending/reports?tab=expenses&range=3m"
+          title="Reports"
+          subtitle="Average spending by category"
+          value={<Chevron />}
+        />
+      </div>
     </div>
   );
 }
@@ -103,53 +126,49 @@ const STATUS_TONE = {
   Achieved: "positive",
 } as const;
 
-// The household's goals in priority order: dated goals by due date, then
-// the rest by name, with numbers compared as numbers so "1. …" through
-// "10. …" stay in order. Same order as the desktop Goals card. A goal
-// linked to an account shows that account's real balance against its goal.
+function monthYear(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+// The goals in priority order (see planGoals), each with what it still needs
+// and, once a monthly amount is set, the month it should be done.
 function Goals({
-  objectives,
-  accounts,
+  goals,
+  achievedCount,
+  settings,
 }: {
-  objectives: Objective[];
-  accounts: Awaited<ReturnType<typeof getAccountsWithBalances>>;
+  goals: GoalStep[];
+  achievedCount: number;
+  settings: HouseholdSettings;
 }) {
-  const open = objectives
-    .filter((o) => o.status !== "Achieved")
-    .sort(
-      (a, b) =>
-        (a.end_date ? 0 : 1) - (b.end_date ? 0 : 1) ||
-        (a.end_date ?? "").localeCompare(b.end_date ?? "") ||
-        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }),
-    );
-  const achieved = objectives.length - open.length;
-  if (objectives.length === 0) return null;
+  if (goals.length === 0 && achievedCount === 0) return null;
+  const monthly = settings.monthly_goal_savings;
 
   return (
     <section>
       <SectionHeader title="Goals" />
-      {achieved > 0 && (
-        <p className="ui-caption -mt-(--space-1) mb-(--space-3)">
-          {plural(achieved, "goal")} done so far.
-        </p>
-      )}
-      {open.length > 0 && (
+      <p className="ui-caption ui-tabular -mt-(--space-1) mb-(--space-3)">
+        {monthly ? `${wholeDollars(monthly)} a month toward goals, one at a time. ` : "Finish dates need a monthly amount. "}
+        <GoalPlanButton settings={settings} />
+        {achievedCount > 0 && <span className="block">{plural(achievedCount, "goal")} done so far.</span>}
+      </p>
+      {goals.length > 0 && (
         <div className={CARD}>
-          {open.map((o) => {
-            const linked = o.linked_account_id ? accounts.find((a) => a.id === o.linked_account_id) : undefined;
-            const pct =
-              linked?.goal && linked.goal > 0
-                ? Math.min(100, Math.max(0, Math.round((linked.balance / linked.goal) * 100)))
-                : null;
+          {goals.map(({ objective: o, remaining, linked, finish }) => {
+            const pct = linked ? Math.min(100, Math.max(0, Math.round((linked.balance / linked.goal) * 100))) : null;
+            const parts = [
+              linked
+                ? `${formatMoney(linked.balance)} of ${formatMoney(linked.goal)} in ${linked.name}`
+                : remaining !== null
+                  ? `${wholeDollars(remaining)} to go`
+                  : null,
+              remaining === 0 ? "reached" : finish ? `done by ${monthYear(finish)}` : null,
+            ].filter(Boolean);
             return (
               <Row
                 key={o.id}
                 title={o.name}
-                subtitle={
-                  linked && pct !== null
-                    ? `${formatMoney(linked.balance)} of ${formatMoney(linked.goal!)} in ${linked.name}`
-                    : (o.notes ?? undefined)
-                }
+                subtitle={parts.length > 0 ? parts.join(", ") : (o.notes ?? undefined)}
                 value={
                   pct !== null ? (
                     <span className="ui-body ui-tabular font-semibold text-(--text-primary)">{pct}%</span>
@@ -162,6 +181,47 @@ function Goals({
           })}
         </div>
       )}
+    </section>
+  );
+}
+
+// This month's categories closest to (or past) their limits, from the old
+// Money tab. The full list is the desktop Budget page.
+function Categories({ plan }: { plan: MonthPlan }) {
+  const shown = plan.budgeted
+    .slice(0, TOP_CATEGORIES)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+  return (
+    <section>
+      <SectionHeader
+        title="Categories"
+        action={
+          plan.budgeted.length > TOP_CATEGORIES
+            ? { href: "/spending/budget", label: `All ${plan.budgeted.length}` }
+            : undefined
+        }
+      />
+      <div className={CARD}>
+        {shown.length === 0 ? (
+          <EmptyState compact message="No budget set for this month." />
+        ) : (
+          shown.map((c) => (
+            <BudgetCategoryRow
+              key={c.id}
+              category={c}
+              caption={categoryCaption({
+                planned: c.planned,
+                actual: c.actual,
+                elapsedPct: plan.clock.elapsedPct,
+                pendingBills: plan.pendingBillsByCategory.get(c.id) ?? 0,
+                hasBills: plan.billCategoryIds.has(c.id),
+              })}
+              editablePeriodId={plan.period.id}
+              plannedLocked={plan.period.budget_locked_at !== null}
+            />
+          ))
+        )}
+      </div>
     </section>
   );
 }
@@ -345,6 +405,25 @@ function attentionItems({
           ? `${formatMoney(low[0].balance)} now, alert set at ${formatMoney(low[0].low_balance_alert!)}`
           : low.map((a) => a.name).join(", "),
       action: { label: "View", href: "/balances", subject: "low-balance accounts" },
+    });
+  }
+
+  const stale = accounts.filter((a) => a.is_active && isStale(a.balance_checked_at));
+  if (stale.length > 0) {
+    items.push({
+      key: "stale-balances",
+      title:
+        stale.length === 1
+          ? `${stale[0].name} hasn't been checked in a week`
+          : `${stale.length} balances haven't been checked in a week`,
+      context:
+        stale.length === 1
+          ? "Confirm it against the bank so it can be trusted"
+          : `${stale
+              .map((a) => a.name)
+              .slice(0, 2)
+              .join(", ")}${stale.length > 2 ? ", and more" : ""}; ${STALE_AFTER_DAYS}+ days old`,
+      action: { label: "Check", href: "/balances", subject: "balances that need checking" },
     });
   }
 

@@ -4,10 +4,9 @@ import { useState } from "react";
 import type { Account, Category } from "@/lib/types";
 import { BottomNav } from "@/components/ui";
 import { MobileAddSheet } from "./add/mobile-add-sheet";
-import { useNotifications } from "./notifications";
 
-// The app's instance of <BottomNav>: "+" opens the add-transaction sheet, and
-// the bell opens the notifications sidebar.
+// The app's instance of <BottomNav>: "+" opens the add-transaction sheet. No
+// bell on phones: Home's "Today" list shows the same problems.
 export function MobileBottomNav({
   periodId,
   accounts,
@@ -19,7 +18,6 @@ export function MobileBottomNav({
   categories: Category[];
 }) {
   const [adding, setAdding] = useState(false);
-  const { activeCount, open } = useNotifications();
   return (
     <>
       {/* The sheet opens on its amount field, so bring the numeric keypad
@@ -28,7 +26,6 @@ export function MobileBottomNav({
         onAdd={() => setAdding(true)}
         addDisabled={!periodId}
         addKeyboard="decimal"
-        notifications={{ count: activeCount, onPress: open }}
       />
       {adding && periodId && (
         <MobileAddSheet
