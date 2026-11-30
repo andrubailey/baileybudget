@@ -118,7 +118,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </PullToRefresh>
             </Screen>
           </div>
-          <FinancesChat />
+          {/* The assistant isn't offered on phones; on desktop it's also ⌘K search. */}
+          {!isPhone && <FinancesChat />}
           <MobileBottomNav
             periodId={addPeriod?.id ?? null}
             accounts={accounts.filter((a) => a.is_active)}

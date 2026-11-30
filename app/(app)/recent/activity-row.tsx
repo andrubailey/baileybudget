@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar } from "@/components/ui";
+import { TransactionAvatar } from "@/app/(app)/transaction-row";
 import { deleteTransaction, updateTransaction } from "@/app/actions";
 import { useToast } from "@/app/(app)/toast";
 import {
@@ -23,12 +23,13 @@ function sanitizeAmount(input: string): string {
   return decimals === undefined ? whole : `${whole}.${decimals.slice(0, 2)}`;
 }
 
-function personName(t: Transaction, nameById: Map<string, string>): string {
+// Who logged it, or null for rows with no person behind them (bank imports).
+function personName(t: Transaction, nameById: Map<string, string>): string | null {
   if (t.created_by && nameById.has(t.created_by)) {
     return nameById.get(t.created_by)!;
   }
   if (t.created_by_email) return firstNameFromEmail(t.created_by_email);
-  return "Unknown";
+  return null;
 }
 
 // One transaction. Tapping expands an editor in place rather than pushing a
@@ -123,7 +124,8 @@ export function ActivityRow({
         aria-expanded={editing}
         className="ui-pressable flex w-full items-center gap-(--space-3) py-(--space-3) text-left"
       >
-        <Avatar initial={who} label={`Logged by ${who}`} size="sm" />
+        {/* Same colored merchant letter as the desktop lists. */}
+        <TransactionAvatar label={label} />
         <span className="min-w-0 flex-1">
           <span className="ui-body block truncate font-medium text-(--text-primary)">
             {label}
@@ -132,6 +134,7 @@ export function ActivityRow({
             {t.kind === "transfer"
               ? "Transfer"
               : (category?.name ?? "Uncategorized")}
+            {who && ` · ${who}`}
           </span>
         </span>
         <span

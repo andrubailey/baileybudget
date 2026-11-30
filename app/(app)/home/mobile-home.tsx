@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { HeroCard, PageHeader, Row, SectionHeader } from "@/components/ui";
+import { HeroCard, PageHeader, Row, SectionHeader, StatusPill } from "@/components/ui";
 import { getTable } from "@/lib/snapshot";
 import { getHouseholdNames } from "@/lib/profile";
-import { getAccountsWithBalances } from "@/lib/queries";
+import { getAccountsWithBalances, getObjectives } from "@/lib/queries";
+import type { Objective } from "@/lib/types";
 import { formatMoney } from "@/lib/format";
 import { getMonthPlan, plural, wholeDollars, type MonthBill, type MonthPlan } from "@/app/(app)/budget/month-plan";
 import { LocalDateTitle } from "./local-date-title";
@@ -26,19 +27,22 @@ async function viewerTodayIso(): Promise<string> {
   return new Date().toISOString().slice(0, 10);
 }
 
-// Mobile Home answers one question: how much do we have to spend? The hero
-// card answers it; "Due this week" and "Today" are the only other things
-// here, and "Today" disappears entirely when nothing needs us. Everything
-// else the desktop dashboard shows (net worth, income, expenses,
-// goals, recent transactions) is desktop-only or on its own tab.
+// Mobile Home answers two questions: how much do we have to spend, and are
+// we working through our goals in order? The hero card answers the first;
+// "Goals" lists the household's priorities in order. "Due this week" and
+// "Today" are the only other things here, and "Today" disappears entirely
+// when nothing needs us. Everything else the desktop dashboard shows (net
+// worth, income, expenses, recent transactions) is desktop-only or on its
+// own tab.
 export async function MobileHome({ fallbackName }: { fallbackName: string }) {
-  const [plan, names, transactions, splits, accounts, todayIso] = await Promise.all([
+  const [plan, names, transactions, splits, accounts, todayIso, objectives] = await Promise.all([
     getMonthPlan(),
     getHouseholdNames(),
     getTable("transactions"),
     getTable("transaction_splits"),
     getAccountsWithBalances(),
     viewerTodayIso(),
+    getObjectives(),
   ]);
   const household = joinNames(names.length > 0 ? names : [fallbackName]);
 
@@ -86,7 +90,79 @@ export async function MobileHome({ fallbackName }: { fallbackName: string }) {
           </div>
         </section>
       )}
+
+      <Goals objectives={objectives} accounts={accounts} />
     </div>
+  );
+}
+
+const STATUS_TONE = {
+  "In Progress": "positive",
+  "On Hold": "caution",
+  "Not Started": "neutral",
+  Achieved: "positive",
+} as const;
+
+// The household's goals in priority order: dated goals by due date, then
+// the rest by name, with numbers compared as numbers so "1. …" through
+// "10. …" stay in order. Same order as the desktop Goals card. A goal
+// linked to an account shows that account's real balance against its goal.
+function Goals({
+  objectives,
+  accounts,
+}: {
+  objectives: Objective[];
+  accounts: Awaited<ReturnType<typeof getAccountsWithBalances>>;
+}) {
+  const open = objectives
+    .filter((o) => o.status !== "Achieved")
+    .sort(
+      (a, b) =>
+        (a.end_date ? 0 : 1) - (b.end_date ? 0 : 1) ||
+        (a.end_date ?? "").localeCompare(b.end_date ?? "") ||
+        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }),
+    );
+  const achieved = objectives.length - open.length;
+  if (objectives.length === 0) return null;
+
+  return (
+    <section>
+      <SectionHeader title="Goals" />
+      {achieved > 0 && (
+        <p className="ui-caption -mt-(--space-1) mb-(--space-3)">
+          {plural(achieved, "goal")} done so far.
+        </p>
+      )}
+      {open.length > 0 && (
+        <div className={CARD}>
+          {open.map((o) => {
+            const linked = o.linked_account_id ? accounts.find((a) => a.id === o.linked_account_id) : undefined;
+            const pct =
+              linked?.goal && linked.goal > 0
+                ? Math.min(100, Math.max(0, Math.round((linked.balance / linked.goal) * 100)))
+                : null;
+            return (
+              <Row
+                key={o.id}
+                title={o.name}
+                subtitle={
+                  linked && pct !== null
+                    ? `${formatMoney(linked.balance)} of ${formatMoney(linked.goal!)} in ${linked.name}`
+                    : (o.notes ?? undefined)
+                }
+                value={
+                  pct !== null ? (
+                    <span className="ui-body ui-tabular font-semibold text-(--text-primary)">{pct}%</span>
+                  ) : (
+                    <StatusPill tone={STATUS_TONE[o.status] ?? "neutral"}>{o.status}</StatusPill>
+                  )
+                }
+              />
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 
