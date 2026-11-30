@@ -9,9 +9,9 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 
 | Category | Occurrences | Files |
 |---|---|---|
-| spacing | 1676 | 110 |
-| radius | 384 | 89 |
-| font-size | 626 | 91 |
+| spacing | 1721 | 112 |
+| radius | 386 | 90 |
+| font-size | 634 | 92 |
 | color | 247 | 48 |
 | motion | 20 | 6 |
 
@@ -188,76 +188,76 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 
 ### app/(app)/reports/reports-body.tsx (70)
 
-- 177 — `space-y-6` → --space-6
-- 179 — `gap-2` → --space-2
-- 186 — `gap-3` → --space-3
-- 186 — `px-5` → --space-5
-- 186 — `py-3.5` → --space-3 (≈14px)
-- 186 — `sm:px-6` → --space-6
-- 188 — `gap-0.5` → --space-1 (≈2px)
-- 188 — `p-0.5` → --space-1 (≈2px)
-- 195 — `px-2.5` → --space-2 (≈10px)
-- 195 — `py-1` → --space-1
-- 207 — `px-2` → --space-2
-- 207 — `sm:px-4` → --space-4
-- 217 — `px-1` → --space-1
-- 217 — `py-4` → --space-4
-- 224 — `inset-x-2` → --space-2
-- 224 — `-bottom-px` → --space-*
-- 233 — `px-5` → --space-5
-- 233 — `pt-5` → --space-5
-- 233 — `pb-6` → --space-6
-- 233 — `sm:px-6` → --space-6
-- 235 — `mt-0.5` → --space-1 (≈2px)
-- 245 — `mt-6` → --space-6
-- 245 — `gap-px` → --space-*
-- 247 — `px-4` → --space-4
-- 247 — `py-4` → --space-4
-- 249 — `mt-1` → --space-1
-- 254 — `mt-5` → --space-5
-- 258 — `px-4` → --space-4
-- 258 — `py-3` → --space-3
-- 258 — `sm:px-5` → --space-5
-- 259 — `gap-1` → --space-1
-- 274 — `px-4` → --space-4
-- 274 — `py-3` → --space-3
-- 274 — `sm:px-5` → --space-5
-- 275 — `px-4` → --space-4
-- 275 — `py-3` → --space-3
-- 275 — `sm:px-5` → --space-5
-- 276 — `px-4` → --space-4
-- 276 — `py-3` → --space-3
-- 276 — `sm:px-5` → --space-5
-- 282 — `px-4` → --space-4
-- 282 — `py-3` → --space-3
-- 282 — `sm:px-5` → --space-5
-- 283 — `px-4` → --space-4
-- 283 — `py-3` → --space-3
-- 283 — `sm:px-5` → --space-5
-- 286 — `px-4` → --space-4
-- 286 — `py-3` → --space-3
-- 286 — `sm:px-5` → --space-5
-- 305 — `px-4` → --space-4
-- 305 — `py-3` → --space-3
-- 305 — `sm:px-5` → --space-5
-- 316 — `px-4` → --space-4
-- 316 — `py-3` → --space-3
-- 316 — `sm:px-5` → --space-5
-- 319 — `px-4` → --space-4
-- 319 — `py-3` → --space-3
-- 319 — `sm:px-5` → --space-5
-- 322 — `px-4` → --space-4
-- 322 — `py-3` → --space-3
-- 322 — `sm:px-5` → --space-5
-- 328 — `px-4` → --space-4
-- 328 — `py-3` → --space-3
-- 328 — `sm:px-5` → --space-5
+- 192 — `space-y-6` → --space-6
+- 194 — `gap-2` → --space-2
+- 201 — `gap-3` → --space-3
+- 201 — `px-5` → --space-5
+- 201 — `py-3.5` → --space-3 (≈14px)
+- 201 — `sm:px-6` → --space-6
+- 203 — `gap-0.5` → --space-1 (≈2px)
+- 203 — `p-0.5` → --space-1 (≈2px)
+- 210 — `px-2.5` → --space-2 (≈10px)
+- 210 — `py-1` → --space-1
+- 222 — `px-2` → --space-2
+- 222 — `sm:px-4` → --space-4
+- 232 — `px-1` → --space-1
+- 232 — `py-4` → --space-4
+- 239 — `inset-x-2` → --space-2
+- 239 — `-bottom-px` → --space-*
+- 248 — `px-5` → --space-5
+- 248 — `pt-5` → --space-5
+- 248 — `pb-6` → --space-6
+- 248 — `sm:px-6` → --space-6
+- 250 — `mt-0.5` → --space-1 (≈2px)
+- 260 — `mt-6` → --space-6
+- 260 — `gap-px` → --space-*
+- 262 — `px-4` → --space-4
+- 262 — `py-4` → --space-4
+- 264 — `mt-1` → --space-1
+- 269 — `mt-5` → --space-5
+- 273 — `px-4` → --space-4
+- 273 — `py-3` → --space-3
+- 273 — `sm:px-5` → --space-5
+- 274 — `gap-1` → --space-1
+- 289 — `px-4` → --space-4
+- 289 — `py-3` → --space-3
+- 289 — `sm:px-5` → --space-5
+- 290 — `px-4` → --space-4
+- 290 — `py-3` → --space-3
+- 290 — `sm:px-5` → --space-5
+- 291 — `px-4` → --space-4
+- 291 — `py-3` → --space-3
+- 291 — `sm:px-5` → --space-5
+- 297 — `px-4` → --space-4
+- 297 — `py-3` → --space-3
+- 297 — `sm:px-5` → --space-5
+- 298 — `px-4` → --space-4
+- 298 — `py-3` → --space-3
+- 298 — `sm:px-5` → --space-5
+- 301 — `px-4` → --space-4
+- 301 — `py-3` → --space-3
+- 301 — `sm:px-5` → --space-5
+- 320 — `px-4` → --space-4
+- 320 — `py-3` → --space-3
+- 320 — `sm:px-5` → --space-5
 - 331 — `px-4` → --space-4
 - 331 — `py-3` → --space-3
 - 331 — `sm:px-5` → --space-5
 - 334 — `px-4` → --space-4
 - 334 — `py-3` → --space-3
 - 334 — `sm:px-5` → --space-5
+- 337 — `px-4` → --space-4
+- 337 — `py-3` → --space-3
+- 337 — `sm:px-5` → --space-5
+- 343 — `px-4` → --space-4
+- 343 — `py-3` → --space-3
+- 343 — `sm:px-5` → --space-5
+- 346 — `px-4` → --space-4
+- 346 — `py-3` → --space-3
+- 346 — `sm:px-5` → --space-5
+- 349 — `px-4` → --space-4
+- 349 — `py-3` → --space-3
+- 349 — `sm:px-5` → --space-5
 
 ### app/(app)/accounts/mortgage-card.tsx (63)
 
@@ -618,6 +618,51 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 - 513 — `pr-4` → --space-4
 - 513 — `pl-8` → --space-7
 - 514 — `gap-3` → --space-3
+
+### app/(app)/reports/category-averages.tsx (42)
+
+- 46 — `gap-3` → --space-3
+- 46 — `px-5` → --space-5
+- 46 — `py-3.5` → --space-3 (≈14px)
+- 46 — `sm:px-6` → --space-6
+- 49 — `mt-0.5` → --space-1 (≈2px)
+- 56 — `gap-0.5` → --space-1 (≈2px)
+- 56 — `p-0.5` → --space-1 (≈2px)
+- 64 — `px-2.5` → --space-2 (≈10px)
+- 64 — `py-1` → --space-1
+- 75 — `px-5` → --space-5
+- 75 — `py-6` → --space-6
+- 75 — `sm:px-6` → --space-6
+- 82 — `px-4` → --space-4
+- 82 — `py-3` → --space-3
+- 82 — `sm:px-6` → --space-6
+- 83 — `px-3` → --space-3
+- 83 — `py-3` → --space-3
+- 84 — `py-3` → --space-3
+- 84 — `pr-4` → --space-4
+- 84 — `pl-3` → --space-3
+- 84 — `sm:pr-6` → --space-6
+- 92 — `px-4` → --space-4
+- 92 — `py-3` → --space-3
+- 92 — `sm:px-6` → --space-6
+- 93 — `gap-2.5` → --space-2 (≈10px)
+- 101 — `mt-1.5` → --space-1 (≈6px)
+- 101 — `gap-2` → --space-2
+- 116 — `px-3` → --space-3
+- 116 — `py-3` → --space-3
+- 119 — `py-3` → --space-3
+- 119 — `pr-4` → --space-4
+- 119 — `pl-3` → --space-3
+- 119 — `sm:pr-6` → --space-6
+- 128 — `px-4` → --space-4
+- 128 — `py-3.5` → --space-3 (≈14px)
+- 128 — `sm:px-6` → --space-6
+- 131 — `px-3` → --space-3
+- 131 — `py-3.5` → --space-3 (≈14px)
+- 134 — `py-3.5` → --space-3 (≈14px)
+- 134 — `pr-4` → --space-4
+- 134 — `pl-3` → --space-3
+- 134 — `sm:pr-6` → --space-6
 
 ### app/(app)/quick-add.tsx (41)
 
@@ -1018,6 +1063,35 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 - 407 — `p-5` → --space-5
 - 407 — `sm:pb-5` → --space-5
 
+### app/(app)/objectives-section.tsx (26)
+
+- 34 — `gap-4` → --space-4
+- 36 — `space-y-1.5` → --space-1 (≈6px)
+- 46 — `space-y-1.5` → --space-1 (≈6px)
+- 54 — `gap-4` → --space-4
+- 55 — `space-y-1.5` → --space-1 (≈6px)
+- 59 — `space-y-1.5` → --space-1 (≈6px)
+- 64 — `space-y-1.5` → --space-1 (≈6px)
+- 73 — `space-y-1.5` → --space-1 (≈6px)
+- 80 — `space-y-1.5` → --space-1 (≈6px)
+- 94 — `space-y-1.5` → --space-1 (≈6px)
+- 104 — `gap-2` → --space-2
+- 109 — `px-4` → --space-4
+- 109 — `py-2.5` → --space-2 (≈10px)
+- 133 — `gap-4` → --space-4
+- 135 — `space-y-1.5` → --space-1 (≈6px)
+- 145 — `space-y-1.5` → --space-1 (≈6px)
+- 153 — `gap-4` → --space-4
+- 154 — `space-y-1.5` → --space-1 (≈6px)
+- 158 — `space-y-1.5` → --space-1 (≈6px)
+- 163 — `space-y-1.5` → --space-1 (≈6px)
+- 173 — `space-y-1.5` → --space-1 (≈6px)
+- 180 — `space-y-1.5` → --space-1 (≈6px)
+- 190 — `space-y-1.5` → --space-1 (≈6px)
+- 201 — `gap-2` → --space-2
+- 206 — `px-4` → --space-4
+- 206 — `py-2.5` → --space-2 (≈10px)
+
 ### app/(app)/page.tsx (26)
 
 - 204 — `space-y-6` → --space-6
@@ -1102,33 +1176,6 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 - 205 — `right-0`
 - 214 — `mt-3` → --space-3
 - 214 — `pr-15` → --space-8 (≈60px)
-
-### app/(app)/objectives-section.tsx (24)
-
-- 33 — `gap-4` → --space-4
-- 35 — `space-y-1.5` → --space-1 (≈6px)
-- 45 — `space-y-1.5` → --space-1 (≈6px)
-- 53 — `gap-4` → --space-4
-- 54 — `space-y-1.5` → --space-1 (≈6px)
-- 58 — `space-y-1.5` → --space-1 (≈6px)
-- 63 — `space-y-1.5` → --space-1 (≈6px)
-- 72 — `space-y-1.5` → --space-1 (≈6px)
-- 86 — `space-y-1.5` → --space-1 (≈6px)
-- 96 — `gap-2` → --space-2
-- 101 — `px-4` → --space-4
-- 101 — `py-2.5` → --space-2 (≈10px)
-- 125 — `gap-4` → --space-4
-- 127 — `space-y-1.5` → --space-1 (≈6px)
-- 137 — `space-y-1.5` → --space-1 (≈6px)
-- 145 — `gap-4` → --space-4
-- 146 — `space-y-1.5` → --space-1 (≈6px)
-- 150 — `space-y-1.5` → --space-1 (≈6px)
-- 155 — `space-y-1.5` → --space-1 (≈6px)
-- 165 — `space-y-1.5` → --space-1 (≈6px)
-- 175 — `space-y-1.5` → --space-1 (≈6px)
-- 186 — `gap-2` → --space-2
-- 191 — `px-4` → --space-4
-- 191 — `py-2.5` → --space-2 (≈10px)
 
 ### app/(app)/date-picker.tsx (23)
 
@@ -1973,7 +2020,7 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 
 ### app/(app)/accounts/reconcile-modal.tsx (1)
 
-- 196 — `p-0`
+- 203 — `p-0`
 
 ### app/(app)/add/loading.tsx (1)
 
@@ -2002,6 +2049,10 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 ### app/(app)/greeting-header.tsx (1)
 
 - 34 — `mt-1` → --space-1
+
+### app/(app)/home/goal-plan-sheet.tsx (1)
+
+- 84 — `px-0`
 
 ### app/(app)/insights/page.tsx (1)
 
@@ -2334,11 +2385,11 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 
 ### app/(app)/reports/reports-body.tsx (5)
 
-- 188 — `rounded-lg` → --radius-field
-- 195 — `rounded-md` → --radius-field
-- 224 — `rounded-full` → --radius-pill
-- 245 — `rounded-xl` → --radius-field
-- 254 — `rounded-xl` → --radius-field
+- 203 — `rounded-lg` → --radius-field
+- 210 — `rounded-md` → --radius-field
+- 239 — `rounded-full` → --radius-pill
+- 260 — `rounded-xl` → --radius-field
+- 269 — `rounded-xl` → --radius-field
 
 ### app/(app)/sidebar.tsx (5)
 
@@ -2539,8 +2590,8 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 
 ### app/(app)/objectives-section.tsx (2)
 
-- 101 — `rounded-lg` → --radius-field
-- 191 — `rounded-lg` → --radius-field
+- 109 — `rounded-lg` → --radius-field
+- 206 — `rounded-lg` → --radius-field
 
 ### app/(app)/page-tabs.tsx (2)
 
@@ -2556,6 +2607,11 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 
 - 91 — `rounded-full` → --radius-pill
 - 92 — `rounded-full` → --radius-pill
+
+### app/(app)/reports/category-averages.tsx (2)
+
+- 56 — `rounded-lg` → --radius-field
+- 64 — `rounded-md` → --radius-field
 
 ### app/(app)/settings/theme-toggle.tsx (2)
 
@@ -2808,6 +2864,32 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 - 617 — `sm:text-sm` → --text-body
 - 658 — `text-[11px]` → --text-*
 
+### app/(app)/objectives-section.tsx (23)
+
+- 37 — `text-sm` → --text-body
+- 47 — `text-sm` → --text-body
+- 56 — `text-sm` → --text-body
+- 60 — `text-sm` → --text-body
+- 65 — `text-sm` → --text-body
+- 74 — `text-sm` → --text-body
+- 76 — `text-xs` → --text-caption / --text-label
+- 81 — `text-sm` → --text-body
+- 89 — `text-xs` → --text-caption / --text-label
+- 95 — `text-sm` → --text-body
+- 102 — `text-xs` → --text-caption / --text-label
+- 109 — `text-sm` → --text-body
+- 136 — `text-sm` → --text-body
+- 146 — `text-sm` → --text-body
+- 155 — `text-sm` → --text-body
+- 159 — `text-sm` → --text-body
+- 164 — `text-sm` → --text-body
+- 174 — `text-sm` → --text-body
+- 176 — `text-xs` → --text-caption / --text-label
+- 181 — `text-sm` → --text-body
+- 191 — `text-sm` → --text-body
+- 199 — `text-xs` → --text-caption / --text-label
+- 206 — `text-sm` → --text-body
+
 ### app/(app)/budget-categories.tsx (22)
 
 - 161 — `text-xs` → --text-caption / --text-label
@@ -2904,28 +2986,6 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 - 521 — `text-xs` → --text-caption / --text-label
 - 531 — `text-xs` → --text-caption / --text-label
 - 549 — `text-sm` → --text-body
-
-### app/(app)/objectives-section.tsx (19)
-
-- 36 — `text-sm` → --text-body
-- 46 — `text-sm` → --text-body
-- 55 — `text-sm` → --text-body
-- 59 — `text-sm` → --text-body
-- 64 — `text-sm` → --text-body
-- 73 — `text-sm` → --text-body
-- 81 — `text-xs` → --text-caption / --text-label
-- 87 — `text-sm` → --text-body
-- 94 — `text-xs` → --text-caption / --text-label
-- 101 — `text-sm` → --text-body
-- 128 — `text-sm` → --text-body
-- 138 — `text-sm` → --text-body
-- 147 — `text-sm` → --text-body
-- 151 — `text-sm` → --text-body
-- 156 — `text-sm` → --text-body
-- 166 — `text-sm` → --text-body
-- 176 — `text-sm` → --text-body
-- 184 — `text-xs` → --text-caption / --text-label
-- 191 — `text-sm` → --text-body
 
 ### app/(app)/weekly-recap-card.tsx (19)
 
@@ -3242,12 +3302,12 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 
 ### app/(app)/reports/reports-body.tsx (6)
 
-- 195 — `text-xs` → --text-caption / --text-label
-- 217 — `text-sm` → --text-body
-- 234 — `text-sm` → --text-body
-- 248 — `text-xs` → --text-caption / --text-label
-- 249 — `text-base` → --text-body
-- 255 — `text-sm` → --text-body
+- 210 — `text-xs` → --text-caption / --text-label
+- 232 — `text-sm` → --text-body
+- 249 — `text-sm` → --text-body
+- 263 — `text-xs` → --text-caption / --text-label
+- 264 — `text-base` → --text-body
+- 270 — `text-sm` → --text-body
 
 ### app/(app)/spending/recurring/add-recurring-button.tsx (6)
 
@@ -3371,6 +3431,13 @@ Not flagged: anything already using `var(--…)`, `components/ui/`, `app/tokens.
 - 178 — `text-xs` → --text-caption / --text-label
 - 205 — `text-[11px]` → --text-*
 - 216 — `text-xs` → --text-caption / --text-label
+
+### app/(app)/reports/category-averages.tsx (4)
+
+- 48 — `text-sm` → --text-body
+- 64 — `text-xs` → --text-caption / --text-label
+- 79 — `text-sm` → --text-body
+- 111 — `text-xs` → --text-caption / --text-label
 
 ### app/(app)/transactions/page.tsx (4)
 

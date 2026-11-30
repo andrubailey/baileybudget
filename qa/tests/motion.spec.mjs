@@ -18,7 +18,7 @@ const runningAnimations = (page) =>
 
 for (const { label, path, action } of [
   { label: "opening the Add sheet", path: "/", action: (page) => page.getByRole("button", { name: /add transaction/i }).first().click() },
-  { label: "switching tabs", path: "/", action: (page) => page.getByRole("link", { name: "Budget", exact: true }).first().click() },
+  { label: "switching tabs", path: "/", action: (page) => page.getByRole("link", { name: "Accounts", exact: true }).first().click() },
   { label: "opening a transaction", path: "/recent", action: (page) => page.getByRole("button").filter({ hasText: /\$\s?[\d,]+\.\d\d/ }).filter({ visible: true }).nth(2).click() },
 ]) {
   test(`reduced motion: ${label} doesn't animate`, async ({ page }) => {

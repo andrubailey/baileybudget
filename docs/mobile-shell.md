@@ -105,8 +105,10 @@ when `href` or `onPress` is set.
 - It stays mounted through its exit animation.
 
 **`<BottomNav surface? routes? onAdd addDisabled? addLabel? addKeyboard? notifications? extras? secondaryAction?>`**
-- Icon-only tabs in a glass pill (three on phones, four on desktop) (see-through dark teal, blurred over
-  the page); the active one sits in a lighter pill, its icon in accent green.
+- Tabs in a liquid-glass pill (after iOS 26): icon and label on phones
+  (three tabs), icon only on desktop (four). A lighter glass lens sits
+  under the current tab and slides to the one you tap on `--ease-spring`,
+  stretching a little mid-move; the current tab's icon is accent green.
 - `notifications: { count, onPress }` adds a bell after the tabs, with a
   badge when `count` is above zero. Only the desktop instance passes it;
   on phones Home's "Today" list shows the same problems.
@@ -142,8 +144,15 @@ helpers the components use.
   iOS only applies `:active` when the page has a touch listener, so
   `BottomNav` registers one.
 - Sheets and banners enter and exit using transform and opacity only.
-- Nothing is longer than `--duration-slow` (280ms), and neither easing
-  curve overshoots.
+- Nothing ordinary is longer than `--duration-slow` (280ms), and
+  `--ease-out` / `--ease-in` don't overshoot. The exception is
+  `--ease-spring` (`--duration-spring`, 520ms, about 4% overshoot), used only
+  where the app moves the way iOS does: the nav's lens and the page coming in.
+- Page changes on phones: the new page slides in from the side of the tab
+  you tapped (`.ui-page[data-dir]`, set in `app/(app)/page-transition.tsx`);
+  anything opened from inside a page rises in. Only the incoming page
+  animates, so a quick second tap just restarts it. Desktop keeps React's
+  ViewTransition fade.
 - `prefers-reduced-motion` collapses every duration to 1ms, and the sheet
   fades instead of sliding.
 
@@ -171,8 +180,8 @@ helpers the components use.
 7. **Additions.** `Sheet` gained a `footer` slot, which is how the submit
    action stays visible above the keyboard. `BottomNav` also hides itself
    while the keyboard is open.
-8. **Glass nav in both themes.** Both pills use the `--glass-*` tokens, built
-   on the hero teal, so they stay dark in light and dark mode alike.
+8. **Liquid glass nav.** Both pills use the `--glass-*` tokens: light frosted
+   glass in light mode, dark glass in dark mode, with a bright rim and sheen.
    Phones and tablets also use a type scale one step smaller (see the
    `max-width: 1023px` block in `app/tokens.css`).
 9. **Keyboard testing was simulated only.** I overrode `visualViewport` at

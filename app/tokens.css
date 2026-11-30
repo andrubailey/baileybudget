@@ -40,13 +40,21 @@
   --text-caption: 0.8125rem;
   --tracking-label: 0.08em;
 
-  /* Glass — the bottom nav's surface: the dark teal hero color, see-through
-     and blurred over the page behind it. Dark in both themes. */
-  --glass-bg: color-mix(in srgb, var(--hero-bg) 55%, transparent);
-  --glass-border: rgb(255 255 255 / 0.15);
-  --glass-highlight: rgb(255 255 255 / 0.12);
-  --glass-filter: blur(40px) saturate(1.8);
-  --glass-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.45);
+  /* Liquid glass — the bottom nav's surface, after iOS 26: a clear, frosted
+     layer that takes its color from the page behind it, a bright rim along
+     the top edge where light catches it, and a lighter glass "lens" under the
+     current tab. Light glass in light mode, dark glass in dark mode. */
+  --glass-bg: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.4));
+  --glass-border: rgb(255 255 255 / 0.65);
+  --glass-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.9), inset 0 -1px 1px rgb(255 255 255 / 0.35),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.04);
+  --glass-sheen: radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.55), transparent 55%);
+  --glass-lens: rgb(0 0 0 / 0.07);
+  --glass-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.8), inset 0 0 0 0.5px rgb(0 0 0 / 0.05);
+  --glass-filter: blur(16px) saturate(1.9) brightness(1.05);
+  --glass-shadow: 0 10px 30px -10px rgb(16 24 40 / 0.28), 0 2px 8px -2px rgb(16 24 40 / 0.12);
+  --glass-icon: var(--text);
+  --glass-icon-active: var(--accent);
 
   /* Motion — nothing ordinary runs longer than --duration-slow, and
      neither curve overshoots (no bounce). */
@@ -55,6 +63,11 @@
   --duration-slow: 280ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* A gentle spring (about 4% overshoot) for things that move the way iOS
+     moves them: the nav's sliding lens and the page coming in. */
+  --ease-spring: linear(0, 0.042, 0.143, 0.275, 0.415, 0.55, 0.672, 0.775, 0.858, 0.922, 0.969, 1.001, 1.022,
+    1.033, 1.038, 1.038, 1.035, 1.03, 1.025, 1.02, 1.015, 1.01, 1.007, 1.004, 1);
+  --duration-spring: 520ms;
 
   /* Shell geometry (derived — see <Screen> and <BottomNav>). */
   --bottom-nav-height: 56px;
@@ -72,6 +85,8 @@
    already the smallest size and stays put. */
 @media (max-width: 1023px) {
   :root {
+    /* Phones show a label under each tab icon, like iOS. */
+    --bottom-nav-height: 62px;
     --text-display: 2.5rem;
     --text-title: 1.625rem;
     --text-body: 0.9375rem;
@@ -86,10 +101,28 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg-card-subtle: #1f2d28;
+    --glass-bg: linear-gradient(180deg, rgb(44 52 50 / 0.62), rgb(24 30 29 / 0.55));
+    --glass-border: rgb(255 255 255 / 0.14);
+    --glass-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.28), inset 0 -1px 1px rgb(255 255 255 / 0.06),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+    --glass-sheen: radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.12), transparent 55%);
+    --glass-lens: rgb(255 255 255 / 0.12);
+    --glass-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.25), inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+    --glass-shadow: 0 12px 32px -10px rgb(0 0 0 / 0.6), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+    --glass-icon-active: var(--accent-bright);
   }
 }
 :root[data-theme="dark"] {
   --bg-card-subtle: #1f2d28;
+  --glass-bg: linear-gradient(180deg, rgb(44 52 50 / 0.62), rgb(24 30 29 / 0.55));
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.28), inset 0 -1px 1px rgb(255 255 255 / 0.06),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  --glass-sheen: radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.12), transparent 55%);
+  --glass-lens: rgb(255 255 255 / 0.12);
+  --glass-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.25), inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+  --glass-shadow: 0 12px 32px -10px rgb(0 0 0 / 0.6), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+  --glass-icon-active: var(--accent-bright);
 }
 
 /* Reduced motion: durations collapse, so every token-driven transition
@@ -99,5 +132,6 @@
     --duration-fast: 1ms;
     --duration-base: 1ms;
     --duration-slow: 1ms;
+    --duration-spring: 1ms;
   }
 }

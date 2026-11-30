@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { DESKTOP_ROUTES, MOBILE_ROUTES, isActiveTab, type MobileRouteKey } from "./routes";
 import { useKeyboardInset } from "./use-keyboard-inset";
@@ -24,10 +24,11 @@ const ICONS: Record<MobileRouteKey, React.ReactNode> = {
   activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
 };
 
-// Fixed mobile nav: the four destinations as icons in one glass pill (the
-// active one lit in a lighter pill), an optional bell at the end of that
-// pill that opens notifications, and a separate glass pill on the right for
-// the primary "+" action. That pill has a second slot, `secondaryAction`,
+// Fixed mobile nav, in iOS 26's liquid glass: the destinations in one glass
+// pill (icon and label on phones, icon only on desktop) with a lighter glass
+// lens under the current one that slides to whichever you tap, an optional
+// bell at the end of that pill that opens notifications, and a separate
+// glass pill on the right for the primary "+" action. That pill has a second slot, `secondaryAction`,
 // reserved for a future voice-entry button — it renders nothing until one
 // is passed. Hidden while the on-screen keyboard is open. Each surface shows
 // only at its own width, so the phone and desktop can use different pages.
@@ -63,6 +64,26 @@ export function BottomNav({
   const [tapped, setTapped] = useState<{ href: string; from: string } | null>(null);
   const keyboardOpen = useKeyboardInset() > 0;
   const activeIndex = routes.findIndex((route) => isActiveTab(route.href, pathname));
+  const tappedIndex = tapped?.from === pathname ? routes.findIndex((r) => r.href === tapped.href) : -1;
+  const lensIndex = tappedIndex !== -1 ? tappedIndex : activeIndex;
+
+  // The lens's slide is a CSS transition on `translate`; this adds the
+  // "liquid" part on top, stretching it wide and a little flat mid-move and
+  // letting it settle back, the way iOS's glass does.
+  const lensRef = useRef<HTMLSpanElement>(null);
+  const lastLensIndex = useRef(lensIndex);
+  useEffect(() => {
+    const from = lastLensIndex.current;
+    lastLensIndex.current = lensIndex;
+    const lens = lensRef.current;
+    if (!lens || from === -1 || lensIndex === -1 || from === lensIndex) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stretch = 1 + Math.min(0.5, 0.18 * Math.abs(lensIndex - from));
+    lens.animate(
+      [{ scale: "1 1" }, { scale: `${stretch} 0.9`, offset: 0.35 }, { scale: "1 1" }],
+      { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }, [lensIndex]);
 
   // iOS Safari only applies :active (the press feedback) when the page has
   // a touch listener; an empty passive one is enough.
@@ -79,10 +100,19 @@ export function BottomNav({
       data-surface={surface}
       data-hidden={keyboardOpen ? "true" : undefined}
     >
-      <div className="ui-bottom-nav-tabs">
+      <div
+        className="ui-bottom-nav-tabs"
+        style={{ "--count": routes.length, "--index": Math.max(0, lensIndex) } as React.CSSProperties}
+      >
+        <span
+          ref={lensRef}
+          aria-hidden="true"
+          className="ui-bottom-nav-lens"
+          data-hidden={lensIndex === -1 ? "true" : undefined}
+        />
         {routes.map((route, i) => {
           const active = i === activeIndex;
-          const highlighted = tapped?.from === pathname ? tapped.href === route.href : active;
+          const highlighted = i === lensIndex;
           return (
             <Link
               key={route.key}
@@ -113,6 +143,9 @@ export function BottomNav({
               >
                 {ICONS[route.key]}
               </svg>
+              <span className="ui-bottom-nav-label" aria-hidden="true">
+                {route.label}
+              </span>
             </Link>
           );
         })}
