@@ -84,6 +84,12 @@ export default async function MoneyPage() {
       <div className={`${CARD} mt-(--space-6) divide-y divide-(--border-subtle)`}>
         <SavingForRow objectives={objectives} accounts={accounts} />
         <BillsRow plan={plan} />
+        <Row
+          href="/spending/reports?tab=expenses&range=3m"
+          title="Reports"
+          subtitle="Average spending by category"
+          value={<Chevron />}
+        />
       </div>
     </div>
   );

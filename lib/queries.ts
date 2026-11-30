@@ -891,6 +891,93 @@ export async function getMonthlyCashFlow(
   return months;
 }
 
+export type CategorySpend = {
+  categoryId: string | null;
+  name: string;
+  icon: string | null;
+  personal: number;
+  business: number;
+};
+
+// Spending per expense category in [start, end], split by whether it left a
+// business account or a personal one, for the Reports page's "average by
+// category" table. Counts the same transactions getMonthlyCashFlow's expense
+// total does (debt charges in, debt payments and transfers out), so the
+// table's total matches the Expenses tab. A split transaction counts under
+// each split's category; an expense with no category and no splits lands in
+// an "Uncategorized" row (categoryId null).
+export async function getCategorySpendForRange(
+  start: string,
+  end: string,
+): Promise<CategorySpend[]> {
+  const supabase = snapshotClient();
+  const [{ data, error }, accounts, categories, debtAccountIds] = await Promise.all([
+    supabase
+      .from("transactions")
+      .select("id, kind, amount, account_id, category_id")
+      .in("kind", ["income", "expense"])
+      .gte("txn_date", start)
+      .lte("txn_date", end)
+      .is("deleted_at", null),
+    getAllAccountsRaw(),
+    getAllCategoriesRaw(),
+    getDebtAccountIds(),
+  ]);
+  if (error) throw error;
+
+  const businessAccountIds = new Set(accounts.filter((a) => a.is_business).map((a) => a.id));
+  const byCategory = new Map<string | null, { personal: number; business: number }>();
+  const add = (categoryId: string | null, isBusiness: boolean, amount: number) => {
+    const bucket = byCategory.get(categoryId) ?? { personal: 0, business: 0 };
+    if (isBusiness) bucket.business += amount;
+    else bucket.personal += amount;
+    byCategory.set(categoryId, bucket);
+  };
+
+  const uncategorized: { id: string; amount: number; isBusiness: boolean }[] = [];
+  for (const t of data ?? []) {
+    if (reclassifyKind(t.kind, t.account_id, debtAccountIds) !== "expense") continue;
+    const isBusiness = t.account_id ? businessAccountIds.has(t.account_id) : false;
+    if (t.category_id) add(t.category_id, isBusiness, t.amount);
+    else uncategorized.push({ id: t.id, amount: t.amount, isBusiness });
+  }
+
+  if (uncategorized.length > 0) {
+    const { data: splits } = await supabase
+      .from("transaction_splits")
+      .select("transaction_id, category_id, amount")
+      .in(
+        "transaction_id",
+        uncategorized.map((t) => t.id),
+      );
+    const splitTotal = new Map<string, number>();
+    for (const s of (splits ?? []) as SplitRow[]) {
+      splitTotal.set(s.transaction_id, (splitTotal.get(s.transaction_id) ?? 0) + s.amount);
+    }
+    const parentById = new Map(uncategorized.map((t) => [t.id, t]));
+    for (const s of (splits ?? []) as SplitRow[]) {
+      add(s.category_id, parentById.get(s.transaction_id)?.isBusiness ?? false, s.amount);
+    }
+    // Whatever the splits don't cover (or a transaction with none at all)
+    // still left the account, so it stays in the total as uncategorized.
+    for (const t of uncategorized) {
+      const rest = t.amount - (splitTotal.get(t.id) ?? 0);
+      if (Math.abs(rest) >= 0.005) add(null, t.isBusiness, rest);
+    }
+  }
+
+  const categoryById = new Map(categories.map((c) => [c.id, c]));
+  return [...byCategory].map(([categoryId, totals]) => {
+    const category = categoryId ? categoryById.get(categoryId) : undefined;
+    return {
+      categoryId,
+      name: category?.name ?? "Uncategorized",
+      icon: category?.icon ?? null,
+      ...totals,
+    };
+  });
+}
+
 export type RecurringVsOther = { recurring: number; other: number };
 
 // Splits each month's expense total into "recurring" (linked to a

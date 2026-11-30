@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   getAccountsWithBalances,
   getCategories,
+  getCategorySpendForRange,
   getMonthlyCashFlow,
   type MonthlyCashFlow,
 } from "@/lib/queries";
@@ -13,6 +14,7 @@ import { EmptyState } from "@/app/(app)/empty-state";
 import { ExportCsvButton } from "./export-csv-button";
 import { ImportDataButton } from "./import-data-button";
 import { CashFlowChart, type CashFlowPoint } from "./cash-flow-chart";
+import { CategoryAverages, SCOPES, type ScopeKey } from "./category-averages";
 
 const TABS = [
   { key: "cashflow", label: "Cash flow" },
@@ -75,16 +77,25 @@ export async function ReportsBody({
   basePath,
   searchTab,
   searchRange,
+  searchScope,
   showActions = true,
 }: {
   basePath: string;
   searchTab?: string;
   searchRange?: string;
+  searchScope?: string;
   showActions?: boolean;
 }) {
   const tab: TabKey = TABS.find((t) => t.key === searchTab)?.key ?? "cashflow";
   const range = RANGES.find((r) => r.key === searchRange) ?? RANGES[1];
   const tabLabel = TABS.find((t) => t.key === tab)!.label;
+  const scope: ScopeKey = SCOPES.find((s) => s.key === searchScope)?.key ?? "all";
+  const hrefWith = (next: { tab?: TabKey; range?: string; scope?: ScopeKey }) => {
+    const params = new URLSearchParams({ tab: next.tab ?? tab, range: next.range ?? range.key });
+    const nextScope = next.scope ?? scope;
+    if (nextScope !== "all") params.set("scope", nextScope);
+    return `${basePath}?${params}`;
+  };
 
   const now = new Date();
   const currentYear = now.getUTCFullYear();
@@ -95,11 +106,12 @@ export async function ReportsBody({
   const start = iso(startDate);
   const end = iso(now);
 
-  const [months, periods, accounts, categories] = await Promise.all([
+  const [months, periods, accounts, categories, categorySpend] = await Promise.all([
     getMonthlyCashFlow(start, end),
     getPeriods(),
     getAccountsWithBalances(),
     getCategories(),
+    tab === "expenses" ? getCategorySpendForRange(start, end) : null,
   ]);
 
   const periodIdByMonth = new Map(periods.map((p) => [p.start_date.slice(0, 7), p.id]));
@@ -117,7 +129,10 @@ export async function ReportsBody({
     href: hrefFor(m.month),
   }));
 
-  const monthCount = Math.max(1, months.length);
+  // Months in the range, with the current one counted only as far as today,
+  // so a month that's still under way doesn't pull every average down.
+  const daysInMonth = new Date(Date.UTC(currentYear, now.getUTCMonth() + 1, 0)).getUTCDate();
+  const monthCount = Math.max(1, months.length - 1 + now.getUTCDate() / daysInMonth);
   const totalIncome = months.reduce((sum, m) => sum + m.income, 0);
   const totalExpense = months.reduce((sum, m) => sum + m.expense, 0);
   const netCashFlow = totalIncome - totalExpense;
@@ -189,7 +204,7 @@ export async function ReportsBody({
             {RANGES.map((r) => (
               <Link
                 key={r.key}
-                href={`${basePath}?tab=${tab}&range=${r.key}`}
+                href={hrefWith({ range: r.key })}
                 scroll={false}
                 aria-current={r.key === range.key ? "true" : undefined}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
@@ -211,7 +226,7 @@ export async function ReportsBody({
             return (
               <Link
                 key={t.key}
-                href={`${basePath}?tab=${t.key}&range=${range.key}`}
+                href={hrefWith({ tab: t.key })}
                 scroll={false}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative px-1 py-4 text-center text-sm font-medium transition-colors ${
@@ -348,6 +363,15 @@ export async function ReportsBody({
           </div>
         </div>
       </section>
+
+      {categorySpend && (
+        <CategoryAverages
+          rows={categorySpend}
+          months={monthCount}
+          scope={scope}
+          scopeHref={(next) => hrefWith({ scope: next })}
+        />
+      )}
     </div>
   );
 }
